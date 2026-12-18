@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rizix AI Study Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4fb;
+            color: #20213a;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(120deg, #292b75, #6865df);
+            color: white;
+            padding: 25px 8%;
+        }
+
+        header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #e1e2ff;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #777991;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px #25265b12;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            border: 1px solid #dedff0;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #6865df;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(120deg, #4446b9, #7770ec);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .result {
+            margin-top: 25px;
+            background: #f7f7ff;
+            border-radius: 12px;
+            padding: 20px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            display: none;
+        }
+
+        .result h3 {
+            margin-bottom: 12px;
+            color: #4949b5;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            padding: 25px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Rizix AI Study Assistant</h1>
+    <p>Smart Learning Assistant for Students</p>
+</header>
+
+<main>
+    <section class="welcome">
+        <h2>Halo, Mahasiswa! 👋</h2>
+        <p>
+            Selamat datang di Rizix AI. Tanyakan materi kuliah,
+            buat ringkasan, dan pahami pelajaran dengan bantuan AI.
+        </p>
+    </section>
+
+    <section class="card">
+        <label for="question">Apa yang ingin kamu pelajari?</label>
+
+        <textarea
+            id="question"
+            placeholder="Contoh: Jelaskan pengertian Big Data dengan bahasa sederhana..."
+        ></textarea>
+
+        <button id="askButton" onclick="askAI()">
+            ✨ Tanya Rizix AI
+        </button>
+
+        <div class="result" id="result">
+            <h3>Jawaban Rizix AI</h3>
+            <div id="answer"></div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    © 2026 Rizix AI Study Assistant | Muhamad Rizix
+</footer>
+
+<script>
+    async function askAI() {
+        const question = document.getElementById("question").value.trim();
+        const button = document.getElementById("askButton");
+        const result = document.getElementById("result");
+        const answer = document.getElementById("answer");
+
+        if (!question) {
+            alert("Silakan masukkan pertanyaan terlebih dahulu!");
+            return;
+        }
+
+        button.disabled = true;
+        button.innerText = "Sedang memproses...";
+        result.style.display = "block";
+        answer.innerText = "Rizix AI sedang menyiapkan jawaban...";
+
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ question })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Terjadi kesalahan.");
+            }
+
+            answer.innerText = data.answer;
+
+        } catch (error) {
+            answer.innerText = "Maaf, terjadi kesalahan: " + error.message;
+        } finally {
+            button.disabled = false;
+            button.innerText = "✨ Tanya Rizix AI";
+        }
+    }
+</script>
+
+</body>
+</html>
